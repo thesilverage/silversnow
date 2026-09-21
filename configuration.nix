@@ -25,6 +25,11 @@
     services.printing.enable = true;
     services.printing.cups-pdf.enable = true;
 
+    virtualisation.docker.rootless = {
+        enable = true;
+        setSocketVariable = true;
+    };
+
     hardware.sane = {
         enable = true;
         extraBackends = [ pkgs.hplipWithPlugin ];
@@ -42,7 +47,7 @@
 
     users.users.silver = {
         isNormalUser = true;
-        extraGroups = [ "wheel" "networkmanager" "scanner" "lp" ];
+        extraGroups = [ "wheel" "networkmanager" "scanner" "lp" "docker" ];
         packages = with pkgs; [];
     };
 
