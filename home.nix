@@ -25,31 +25,37 @@ in {
 
     wayland.windowManager.mango = {
         enable = true;
-        settings = ''
-            windowrule=isnamedscratchpad:1,width:600,height:400,appid:havoc-pick-run
-            bind=Super,Return,toggle_named_scratchpad,havoc-pick-run,none,havoc -i havoc-pick-run pick-run
-            bind=Super,t,spawn,havoc
-            bind=Super,w,spawn,zen-twilight
-            bind=Super+shift,q,killclient
-            bind=Super+ctrl,q,quit
-            bind=Super+ctrl,r,reload_config
-            bind=Super,Tab,toggleoverview
-            bind=Super,h,focusdir,left
-            bind=Super,j,focusdir,down
-            bind=Super,k,focusdir,up
-            bind=Super,l,focusdir,right
-            scroller_focus_center=1
-            edge_scroller_pointer_focus=0
-            enable_hotarea=0
-            ov_tab_mode=1
-            mousebind=NONE,btn_left,toggleoverview,1
-            sloppyfocus=0
-            borderpx=0
-            gappih=5
-            gappiv=5
-            gappoh=5
-            gappov=5
-        '';
+        settings = {
+            windowrule = [
+                "isnamedscratchpad:1,width:600,height:400,appid:havoc-pick-run"
+            ];
+
+            bind = [
+                "SUPER,Return,toggle_named_scratchpad,havoc-pick-run,none,havoc -i havoc-pick-run pick-run"
+                "SUPER,t,spawn,havoc"
+                "SUPER,w,spawn,zen-twilight"
+                "SUPER+SHIFT,q,killclient"
+                "SUPER+CTRL,q,quit"
+                "SUPER+CTRL,r,reload_config"
+                "SUPER,Tab,overcircle,next"
+                "SUPER,h,focusdir,left"
+                "SUPER,j,focusdir,down"
+                "SUPER,k,focusdir,up"
+                "SUPER,l,focusdir,right"
+            ];
+
+            scroller_focus_center = 1;
+            edge_scroller_pointer_focus = 0;
+            
+            enable_hotarea = 0;
+
+            sloppyfocus = 0;
+            borderpx = 0;
+            gappih = 5;
+            gappiv = 5;
+            gappoh = 5;
+            gappov = 5;
+        };
     };
 
     programs.bash = {
@@ -106,6 +112,7 @@ in {
         qpdf
         reaper
         devenv
+        wl-clipboard
     ];
 
     #fonts.fontconfig.enable = true;
