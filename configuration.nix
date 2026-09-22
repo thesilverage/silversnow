@@ -71,6 +71,8 @@
         sacc
         img2pdf
         imagemagick
+        zip
+        unzip
     ];
 
     /*fonts.packages = with pkgs; [
