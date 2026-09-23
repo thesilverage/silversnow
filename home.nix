@@ -32,7 +32,7 @@ in {
 
             bind = [
                 "SUPER,Return,toggle_named_scratchpad,havoc-pick-run,none,havoc -i havoc-pick-run pick-run"
-                "SUPER,t,spawn,havoc"
+                "SUPER,t,spawn,zutty -fontpath ${pkgs.nerd-fonts.iosevka}/share/fonts -font iosevkanerdfontmono -fontsize 14"
                 "SUPER,w,spawn,zen-twilight"
                 "SUPER+SHIFT,q,killclient"
                 "SUPER+CTRL,q,quit"
