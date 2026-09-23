@@ -104,6 +104,7 @@ in {
     programs.codex.enable = true;
 
     home.packages = with pkgs; [
+        zutty
         pick-run
         gimp-with-plugins
         lmodern
