@@ -113,6 +113,8 @@ in {
         reaper
         devenv
         wl-clipboard
+        grim
+        slurp
     ];
 
     #fonts.fontconfig.enable = true;
