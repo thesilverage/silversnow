@@ -1,13 +1,9 @@
 { config, pkgs, inputs, lib, ... }:
 
 let
-    pick-run = pkgs.writeShellApplication {
-        name = "pick-run";
-        runtimeInputs = with pkgs; [ pick stest ];
-        text = ''
-            picked_file=$(echo "$PATH" | tr ":" "\n" | stest -flx | sort -u | pick)
-            [ -n "$picked_file" ] && ''${SHELL:-"/bin/sh"} -ic "nohup $picked_file > /dev/null 2>&1 &" > /dev/null 2>&1
-        '';
+    zutty-std = pkgs.writeShellApplication {
+        name = "zutty";
+        text = "exec ${pkgs.lib.getExe pkgs.zutty} -fontpath ${pkgs.nerd-fonts.iosevka}/share/fonts -font iosevkanerdfontmono -fontsize 14 \"$@\"";
     };
     system = pkgs.stdenv.hostPlatform.system;
     zenTwilightALSA =
@@ -26,13 +22,9 @@ in {
     wayland.windowManager.mango = {
         enable = true;
         settings = {
-            windowrule = [
-                "isnamedscratchpad:1,width:600,height:400,appid:havoc-pick-run"
-            ];
-
             bind = [
-                "SUPER,Return,toggle_named_scratchpad,havoc-pick-run,none,havoc -i havoc-pick-run pick-run"
-                "SUPER,t,spawn,zutty -fontpath ${pkgs.nerd-fonts.iosevka}/share/fonts -font iosevkanerdfontmono -fontsize 14"
+                "SUPER,Return,spawn_shell,cmd=\"$(tofi-run)\" && [ -n \"$cmd\" ] && exec \"$cmd\""
+                "SUPER,t,spawn,zutty"
                 "SUPER,w,spawn,zen-twilight"
                 "SUPER+SHIFT,q,killclient"
                 "SUPER+CTRL,q,quit"
@@ -55,6 +47,45 @@ in {
             gappiv = 5;
             gappoh = 5;
             gappov = 5;
+
+            animations = 1;
+            layer_animations = 1;
+            animation_duration_open = 200;
+            animation_duration_close = 150;
+            animation_duration_move = 200;
+
+            blur = 1;
+            blur_layer = 1;
+            blur_optimized = 0;
+            blur_params_radius = 2;
+            blur_params_num_passes = 3;
+            blur_params_noise = 0;
+            blur_params_brightness = 1;
+            blur_params_contrast = 1;
+            blur_params_saturation = 1;
+
+            shadows = 1;
+            layer_shadows = 1;
+            shadow_only_floating = 0;
+            shadows_size = 5;
+            shadows_blur = 5;
+            shadows_position_x = -5;
+            shadows_position_y = -5;
+            shadowscolor = "0x00000060";
+        };
+    };
+
+    programs.tofi = {
+        enable = true;
+        settings = {
+            font = "${pkgs.nerd-fonts.iosevka}/share/fonts/truetype/NerdFonts/Iosevka/IosevkaNerdFontMono-Regular.ttf";
+            font-size = 14;
+            outline-width = 0;
+            border-width = 0;
+            background-color = "#00000040";
+            width = "20%";
+            height = "20%";
+            exclusive-zone = 0;
         };
     };
 
@@ -67,49 +98,37 @@ in {
             eval "$(${lib.getExe pkgs.devenv} hook bash)"
         '';
     };
+    
     programs.git = {
         enable = true;
         includes = [
             {path = "~/.config/git/config.local";}
         ];
     };
-    programs.havoc = {
-        enable = true;
-        settings = {
-            child.program = "bash";
-            window.opacity = 230;
-            window.margin = "yes";
-            terminal.scrollback = 1000;
-            bind = {
-                "C-S-c" = "copy";
-                "C-S-v" = "paste";
-            };
-            font = {
-                path = "${pkgs.nerd-fonts.iosevka}/share/fonts/truetype/NerdFonts/Iosevka/IosevkaNerdFontMono-Regular.ttf";
-            };
-        };
-    };
+    
     programs.zen-browser = {
         enable = true;
         package = zenTwilightALSA;
     };
+    
     programs.kakoune.enable = true;
     programs.mpv.enable = true;
     programs.yt-dlp.enable = true;
     programs.zathura.enable = true;
     programs.imv.enable = true;
+    
     programs.obsidian = {
         enable = true;
     };
+    
     programs.codex.enable = true;
 
     home.packages = with pkgs; [
-        zutty
-        pick-run
+        zutty-std
         gimp-with-plugins
         lmodern
-        nerd-fonts.iosevka
         google-fonts
+        nerd-fonts.iosevka
         qpdf
         reaper
         devenv
