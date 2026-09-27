@@ -57,6 +57,7 @@
                 "hplip"
                 "reaper"
                 "obsidian"
+                "antigravity-cli"
             ];
         overlays = [
             (import ./packages)
