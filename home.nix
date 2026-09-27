@@ -26,18 +26,40 @@ in {
                 "SUPER,Return,spawn_shell,cmd=\"$(tofi-run)\" && [ -n \"$cmd\" ] && exec \"$cmd\""
                 "SUPER,t,spawn,zutty"
                 "SUPER,w,spawn,zen-twilight"
+                
+                "SUPER,Tab,overcircle,next"
+                "SUPER,Space,togglefullscreen"
+                "SUPER,j,focusstack,next"
+                "SUPER,k,focusstack,prev"
+                "SUPER,h,setmfact,-0.05"
+                "SUPER,l,setmfact,+0.05"
+                
+                "SUPER+SHIFT,j,exchange_stack_client,next"
+                "SUPER+SHIFT,k,exchange_stack_client,prev"
+                "SUPER+SHIFT,g,zoom"
+                "SUPER+SHIFT,f,togglefloating"
                 "SUPER+SHIFT,q,killclient"
+
+                "SUPER+CTRL,t,setlayout,tile"
+                "SUPER+CTRL,s,setlayout,scroller"
+                "SUPER+CTRL,f,toggle_all_floating"
                 "SUPER+CTRL,q,quit"
                 "SUPER+CTRL,r,reload_config"
-                "SUPER,Tab,overcircle,next"
-                "SUPER,h,focusdir,left"
-                "SUPER,j,focusdir,down"
-                "SUPER,k,focusdir,up"
-                "SUPER,l,focusdir,right"
+            ];
+
+            mousebind = [
+                "SUPER,btn_left,moveresize,curmove"
+                "SUPER,btn_right,moveresize,curresize"
+            ];
+
+            axisbind = [
+                "SUPER,UP,focusstack,prev"
+                "SUPER,DOWN,focusstack,next"
             ];
 
             scroller_focus_center = 1;
             edge_scroller_pointer_focus = 0;
+            new_is_master = 0;
             
             enable_hotarea = 0;
 
@@ -122,7 +144,7 @@ in {
     };
     
     programs.codex.enable = true;
-    programs.antigravity-cli.enable = true;
+    #programs.antigravity-cli.enable = true;
 
     home.packages = with pkgs; [
         zutty-std
