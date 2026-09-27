@@ -135,6 +135,7 @@ in {
         wl-clipboard
         grim
         slurp
+        gemini-cli
     ];
 
     #fonts.fontconfig.enable = true;
