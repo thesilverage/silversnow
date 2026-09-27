@@ -122,6 +122,7 @@ in {
     };
     
     programs.codex.enable = true;
+    programs.antigravity-cli.enable = true;
 
     home.packages = with pkgs; [
         zutty-std
@@ -135,7 +136,6 @@ in {
         wl-clipboard
         grim
         slurp
-        gemini-cli
     ];
 
     #fonts.fontconfig.enable = true;
