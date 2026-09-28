@@ -63,7 +63,7 @@ in {
             
             enable_hotarea = 0;
 
-            sloppyfocus = 0;
+            sloppyfocus = 1;
             borderpx = 0;
             gappih = 5;
             gappiv = 5;
@@ -90,10 +90,10 @@ in {
             layer_shadows = 1;
             shadow_only_floating = 0;
             shadows_size = 5;
-            shadows_blur = 5;
+            shadows_blur = 3;
             shadows_position_x = -5;
             shadows_position_y = -5;
-            shadowscolor = "0x00000060";
+            shadowscolor = "0x00000080";
         };
     };
 
