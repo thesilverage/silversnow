@@ -20,7 +20,7 @@
         wifi.powersave = false;
     };
 
-    time.timeZone = "America/New-York";
+    time.timeZone = "America/New_York";
 
     services.printing.enable = true;
     services.printing.cups-pdf.enable = true;
