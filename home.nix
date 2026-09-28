@@ -3,7 +3,7 @@
 let
     zutty-std = pkgs.writeShellApplication {
         name = "zutty";
-        text = "exec ${pkgs.lib.getExe' pkgs.zutty "zutty"} -fontpath ${pkgs.nerd-fonts.iosevka}/share/fonts -font iosevkanerdfontmono -fontsize 14 \"$@\"";
+        text = "exec ${lib.getExe' pkgs.zutty "zutty"} -fontpath ${pkgs.nerd-fonts.iosevka}/share/fonts -font iosevkanerdfontmono -fontsize 14 \"$@\"";
     };
     system = pkgs.stdenv.hostPlatform.system;
     zenTwilightALSA =

@@ -16,7 +16,7 @@
             inputs.nixpkgs.follows = "nixpkgs";
             inputs.home-manager.follows = "home-manager";
         };
-        llm-agents.url = "github:numtide/llm-agents.nix";
+        llm-agents.url = "github:numtide/llm-agents.nix/f5758166004d663bbdb625f417b4e64a31f4a5d5";
     };
 
     nixConfig = {
