@@ -162,8 +162,7 @@ in {
         wl-clipboard
         grim
         slurp
-        scanhq
-        fun-house-scan
+        silver-scan
     ];
 
     #fonts.fontconfig.enable = true;
