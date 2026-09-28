@@ -165,7 +165,7 @@ in {
         silver-scan
     ];
 
-    #fonts.fontconfig.enable = true;
+    xdg.configFile."htop/htoprc".source = ./config/htop/htoprc;
 
     dconf = {
         settings = {

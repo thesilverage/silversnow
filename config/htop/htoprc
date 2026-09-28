@@ -1,0 +1,15 @@
+screen_tabs=0
+hide_userland_threads=1
+show_cpu_usage=1
+show_cpu_temperature=1
+degree_fahrenheit=1
+show_cached_memory=1
+
+column_meters_0=AllCPUs2 GPU Memory Swap
+column_meter_modes_0=1 1 1 1
+column_meters_1=Tasks LoadAverage Uptime Systemd SystemdUser
+column_meter_modes_1=2 2 2 2 2
+
+screen:Main=PID PPID EXE M_RESIDENT PERCENT_MEM PERCENT_CPU TIME STATE USER Command
+.tree_sort_key=M_RESIDENT
+.tree_view=1
