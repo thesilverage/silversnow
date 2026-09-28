@@ -1,5 +1,5 @@
 {
-    description = "Silver Age NixOS";
+    description = "SilverSnow";
 
     inputs = {
         nixpkgs.url = "nixpkgs/nixos-26.05";
@@ -7,8 +7,8 @@
             url = "github:nix-community/home-manager/release-26.05";
             inputs.nixpkgs.follows = "nixpkgs";
         };
-        mangowc = {
-            url = "github:DreamMaoMao/mangowc";
+        mangowm = {
+            url = "github:mangowm/mango";
             inputs.nixpkgs.follows = "nixpkgs";
         };
         zen-browser = {
@@ -16,6 +16,7 @@
             inputs.nixpkgs.follows = "nixpkgs";
             inputs.home-manager.follows = "home-manager";
         };
+        llm-agents.url = "github:numtide/llm-agents.nix";
     };
 
     outputs = {self, nixpkgs, home-manager, ...}@inputs: {

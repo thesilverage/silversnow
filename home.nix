@@ -9,9 +9,10 @@ let
     zenTwilightALSA =
         (pkgs.wrapFirefox.override {libpulseaudio = pkgs.libpressureaudio;})
             inputs.zen-browser.packages.${system}.twilight-unwrapped {};
+    llm-pkgs = inputs.llm-agents.packages.${system};
 in {
     imports = [
-        inputs.mangowc.hmModules.mango
+        inputs.mangowm.hmModules.mango
         inputs.zen-browser.homeModules.twilight
     ];
 
@@ -143,8 +144,15 @@ in {
         enable = true;
     };
     
-    programs.codex.enable = true;
-    #programs.antigravity-cli.enable = true;
+    programs.codex = {
+        enable = true;
+        package = llm-pkgs.codex;
+    };
+
+    programs.antigravity-cli = {
+        enable = true;
+        package = llm-pkgs.antigravity-cli;
+    };
 
     home.packages = with pkgs; [
         zutty-std
