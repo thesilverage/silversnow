@@ -156,6 +156,9 @@ in {
         lmodern
         google-fonts
         nerd-fonts.iosevka
+        sacc
+        img2pdf
+        imagemagick
         qpdf
         reaper
         devenv

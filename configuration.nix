@@ -59,9 +59,6 @@
         tree
         wget
         htop
-        sacc
-        img2pdf
-        imagemagick
         zip
         unzip
     ];
