@@ -22,6 +22,13 @@
 
     time.timeZone = "America/New_York";
 
+    services.cron = {
+        enable = true;
+        systemCronJobs = [
+            "0 9 * * 3 silver ${pkgs.systemd}/bin/systemd-cat --identifier=scene-tracker -- ${pkgs.bash}/bin/bash -c 'cd /home/silver/code/scene-tracker && exec /etc/profiles/per-user/silver/bin/devenv shell -- python scene_tracker.py'"
+        ];
+    };
+
     services.printing.enable = true;
     services.printing.cups-pdf.enable = true;
 
