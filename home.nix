@@ -60,12 +60,12 @@ in {
             
             enable_hotarea = 0;
 
-            sloppyfocus = 1;
-            borderpx = 0;
-            gappih = 5;
-            gappiv = 5;
-            gappoh = 5;
-            gappov = 5;
+            sloppy_focus = 1;
+            border_px = 0;
+            gap_inner_horizontal = 5;
+            gap_inner_vertical = 5;
+            gap_outer_horizontal = 5;
+            gap_outer_vertical = 5;
 
             animations = 1;
             layer_animations = 1;
@@ -90,7 +90,7 @@ in {
             shadows_blur = 3;
             shadows_position_x = -5;
             shadows_position_y = -5;
-            shadowscolor = "0x00000080";
+            shadows_color = "0x00000080";
         };
     };
 

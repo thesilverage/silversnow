@@ -16,6 +16,10 @@
             inputs.nixpkgs.follows = "nixpkgs";
             inputs.home-manager.follows = "home-manager";
         };
+        agenix = {
+            url = "github:ryantm/agenix";
+            inputs.nixpkgs.follows = "nixpkgs";
+        };
         llm-agents.url = "github:numtide/llm-agents.nix/f5758166004d663bbdb625f417b4e64a31f4a5d5";
     };
 
@@ -24,7 +28,7 @@
         extra-trusted-public-keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
     };
 
-    outputs = {self, nixpkgs, home-manager, ...}@inputs: {
+    outputs = {self, nixpkgs, home-manager, agenix, ...}@inputs: {
         nixosConfigurations.roost = nixpkgs.lib.nixosSystem {
             system = "x86_64-linux";
             specialArgs = { inherit inputs; };
@@ -40,6 +44,7 @@
                         extraSpecialArgs = { inherit inputs; };
                     };
                 }
+                agenix.nixosModules.default
             ];
         };
     };
