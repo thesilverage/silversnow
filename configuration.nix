@@ -28,7 +28,7 @@ in {
         allowedUDPPorts = [ 51820 ];
         trustedInterfaces = [ "wg0" ];
         interfaces.eno1 = {
-            allowedTCPPorts = [ 53 80 ];
+            allowedTCPPorts = [ 53 ];
             allowedUDPPorts = [ 53 ];
         };
     };
