@@ -7,4 +7,5 @@ in
 {
     "monster.age".publicKeys = keys;
     "roost-wg.age".publicKeys = keys;
+    "pihole-admin.env.age".publicKeys = keys;
 }
