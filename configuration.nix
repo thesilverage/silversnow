@@ -10,7 +10,6 @@ in {
 
     boot.loader.systemd-boot.enable = true;
     boot.loader.efi.canTouchEfiVariables = true;
-    boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
 
     hardware.graphics.enable = true;
 
@@ -88,9 +87,8 @@ in {
 
                 hosts = [
                     "10.11.12.1 wtc7.thesilverage.com"
-                    "10.11.12.111 roost.thesilverage.com"
 
-                    "10.9.8.1 pihole.thesilverage.com"
+                    "10.9.8.1 roost.thesilverage.com"
                     "10.9.8.20 trailslop.thesilverage.com"
                     "10.9.8.21 littlemiss.thesilverage.com"
                 ];
@@ -107,7 +105,7 @@ in {
 
     services.pihole-web = {
         enable = true;
-        hostName = "pihole.thesilverage.com";
+        hostName = "roost.thesilverage.com";
         ports = [ 80 ];
     };
 
