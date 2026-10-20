@@ -21,6 +21,11 @@
             inputs.nixpkgs.follows = "nixpkgs";
         };
         llm-agents.url = "github:numtide/llm-agents.nix/f5758166004d663bbdb625f417b4e64a31f4a5d5";
+        freelay-server.url = "github:thesilverage/freelay-server/0.1.0-beta.1";
+        obsidian-extensions = {
+            url = "github:karaolidis/nix-obsidian-extensions";
+            inputs.nixpkgs.follows = "nixpkgs";
+        };
     };
 
     nixConfig = {
@@ -28,7 +33,7 @@
         extra-trusted-public-keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
     };
 
-    outputs = {self, nixpkgs, home-manager, agenix, ...}@inputs: {
+    outputs = {self, nixpkgs, home-manager, agenix, freelay-server, ...}@inputs: {
         nixosConfigurations.roost = nixpkgs.lib.nixosSystem {
             system = "x86_64-linux";
             specialArgs = { inherit inputs; };
@@ -45,6 +50,7 @@
                     };
                 }
                 agenix.nixosModules.default
+                freelay-server.nixosModules.default
             ];
         };
     };

@@ -6,6 +6,105 @@ let
         (pkgs.wrapFirefox.override {libpulseaudio = pkgs.libpressureaudio;})
             inputs.zen-browser.packages.${system}.twilight-unwrapped {};
     llm-pkgs = inputs.llm-agents.packages.${system};
+
+    freelayRootCA = ./certificates/freelay-root-ca.crt;
+
+    obsidianWrapped = pkgs.symlinkJoin {
+        name = "obsidian-wrapped";
+        paths = [ pkgs.obsidian ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+            wrapProgram "$out/bin/obsidian" \
+                --set NODE_EXTRA_CA_CERTS "${freelayRootCA}"
+        '';
+    };
+    # Helper for Template choices with full QuickAdd schema defaults
+    mkTemplateChoice = overrides:
+        lib.recursiveUpdate {
+            type = "Template";
+            command = false;
+            templatePath = "";
+            fileNameFormat = {
+                enabled = false;
+                format = "";
+            };
+            discoverExistingNotesBeforeCreate = false;
+            folder = {
+                enabled = false;
+                folders = [ ];
+                chooseWhenCreatingNote = false;
+                createInSameFolderAsActiveFile = false;
+                chooseFromSubfolders = false;
+            };
+            appendLink = false;
+            copyLinkToClipboard = false;
+            openFile = false;
+            fileOpening = {
+                location = "tab";
+                direction = "vertical";
+                mode = "default";
+                focus = true;
+            };
+            fileExistsBehavior = {
+                kind = "prompt";
+            };
+        } overrides;
+
+    # Helper for Capture choices with full QuickAdd schema defaults
+    mkCaptureChoice = overrides:
+        lib.recursiveUpdate {
+            type = "Capture";
+            command = false;
+            appendLink = false;
+            copyLinkToClipboard = false;
+            captureTo = "";
+            captureToActiveFile = false;
+            captureToCanvasNodeId = "";
+            activeFileWritePosition = "cursor";
+            createFileIfItDoesntExist = {
+                enabled = false;
+                createWithTemplate = false;
+                template = "";
+            };
+            format = {
+                enabled = false;
+                format = "";
+            };
+            insertAfter = {
+                enabled = false;
+                after = "";
+                insertAtEnd = true;
+                considerSubsections = false;
+                createIfNotFound = true;
+                createIfNotFoundLocation = "top";
+                inline = false;
+                replaceExisting = false;
+                blankLineAfterMatchMode = "auto";
+                promptHeading = false;
+            };
+            insertBefore = {
+                enabled = false;
+                before = "";
+                createIfNotFound = false;
+                createIfNotFoundLocation = "top";
+            };
+            newLineCapture = {
+                enabled = false;
+                direction = "below";
+            };
+            prepend = false;
+            task = false;
+            openFile = false;
+            fileOpening = {
+                location = "tab";
+                direction = "vertical";
+                mode = "default";
+                focus = true;
+            };
+            templater = {
+                afterCapture = "none";
+            };
+        } overrides;
 in {
     imports = [
         inputs.mangowm.hmModules.mango
@@ -138,6 +237,175 @@ in {
     
     programs.obsidian = {
         enable = true;
+        package = obsidianWrapped;
+
+        vaults.roostvault = {
+            target = "docs/roostvault";
+
+            settings.app = {
+                newFileLocation = "folder";
+                newFileFolderPath = "silvervault";
+                attachmentFolderPath = "silvervault/assets";
+            };
+
+            settings.appearance = {
+                interfaceFontFamily = "Latin Modern Sans";
+                textFontFamily = "Latin Modern Sans";
+                monospaceFontFamily = "Iosevka Nerd Font Mono";
+                baseFontSize = 12;
+            };
+
+            settings.hotkeys = {
+                "editor:open-link-in-new-leaf" = [
+                    {
+                        "modifiers" = [ "Mod" ];
+                        "key" = " ";
+                    }
+                ];
+                "quickadd:runQuickAdd" = [
+                    {
+                        "modifiers" = [ "Mod" ];
+                        "key" = "Enter";
+                    }
+                ];
+            };
+
+            settings.corePlugins = [
+                "file-explorer"
+                "global-search"
+                "switcher"
+                "graph"
+                {
+                    name = "backlink";
+                    settings.backlinkInDocument = true;
+                }
+                "outgoing-link"
+                "tag-pane"
+                "properties"
+                "page-preview"
+                "daily-notes"
+                {
+                    name = "templates";
+                    settings.folder = "silvervault/templates";
+                }
+                "note-composer"
+                "command-palette"
+                "editor-status"
+                "bookmarks"
+                "outline"
+                "word-count"
+                "slides"
+                "file-recovery"
+                "bases"
+                "webviewer"
+            ];
+
+            settings.communityPlugins = with pkgs.obsidianPlugins; [
+                {
+                    pkg = pkgs.freelay-plugin;
+                }
+                {
+                    pkg = quickadd;
+                    settings = {
+                        inputPrompt = "single-line";
+                        devMode = false;
+                        disableOnlineFeatures = true;
+                        enableRibbonIcon = true;
+                        templateFolderPath = "silvervault/templates";
+                        migrations = {
+                            migrateToMacroIDFromEmbeddedMacro = true;
+                            useQuickAddTemplateFolder = true;
+                            incrementFileNameSettingMoveToDefaultBehavior = true;
+                            mutualExclusionInsertAfterAndWriteToBottomOfFile = true;
+                            unifyFileNameFormat = true;
+                            migrateFileOpeningSettings = true;
+                            setVersionAfterUpdateModalRelease = true;
+                            addDefaultAIProviders = true;
+                            removeMacroIndirection = true;
+                        };
+                        choices = [
+                            (mkTemplateChoice {
+                                id = "fleeting-template";
+                                name = "Fleeting";
+                                command = true;
+                                templatePath = "silvervault/templates/Fleeting Template.md";
+                            })
+                
+                            (mkCaptureChoice {
+                                id = "log-cole";
+                                name = "Log (Cole)";
+                                command = true;
+                                captureTo = "silvervault/Cole's Time Log.md";
+                                format = {
+                                    enabled = true;
+                                    format = "{{DATE}} {{VALUE}}";
+                                };
+                                prepend = true;
+                                openFile = true;
+                            })
+                
+                            (mkTemplateChoice {
+                                id = "event-template";
+                                name = "Event";
+                                command = true;
+                                templatePath = "silvervault/templates/Event Template.md";
+                                openFile = true;
+                                dateOrigin.kind = "ask";
+                                icon = "calendar";
+                            })
+                        ];
+                    };
+                }
+                calendar-bases
+                {
+                    pkg = dataview;
+                    settings = {
+                        enableDataviewJs = true;
+                        enableInlineDataviewJs = true;
+                        defaultDateFormat = "dd MMMM yyyy";
+                        defaultDateTimeFormat = "HH:mm - dd MMMM yyyy";
+                    };
+                }
+                {
+                    pkg = obsidian-spaced-repetition;
+                    settings.buryDate = "";
+                    settings.buryList = [ ];
+                    settings.settings = {
+                        tagsToReview = [ "#fleeting" "#unprocessed" ];
+                        autoNextNote = true;
+                        flashcardEasyText = "Later";
+                        flashcardGoodText = "Soon";
+                        flashcardHardText = "Urgent";
+                        flashcardTags = [ "#flashcards" ];
+                        convertFoldersToDecks = false;
+                        cardCommentOnSameLine = false;
+                        enableNoteReviewPaneOnStartup = true;
+                        singleLineCardSeparator = "::";
+                        singleLineReversedCardSeparator = ":::";
+                        multilineCardSeparator = "?";
+                        multilineReversedCardSeparator = "??";
+                        clozePatterns = [
+                            "==[123;;]answer[;;hint]=="
+                            "**[123;;]answer[;;hint]**"
+                            "{{[123;;]answer[;;hint]}}"
+                        ];
+                        baseEase = 250;
+                        lapsesIntervalChange = 0.5;
+                        easyBonus = 1.3;
+                        maximumInterval = 36525;
+                        maxLinkFactor = 1.0;
+                    };
+                }
+                {
+                    pkg = obsidian-tagfolder;
+                    settings = {
+                        alwaysOpen = true;
+                        useTitle = false;
+                    };
+                }
+                obsidian-tikzjax
+            ];
+        };
     };
     
     programs.codex = {

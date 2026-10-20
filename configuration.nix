@@ -3,6 +3,32 @@
 let
     system = pkgs.stdenv.hostPlatform.system;
     agenix-cli = inputs.agenix.packages.${system}.default;
+    freelayDomain = "freelay.thesilverage.com";
+    freelayConfig = pkgs.writeText "freelay.toml" ''
+        [server]
+        url = "https://${freelayDomain}/"
+        host = "127.0.0.1"
+        port = 8080
+        checkpoint_freq_seconds = 10
+
+        [store]
+        type = "filesystem"
+        path = "/var/lib/freelay/objects"
+
+        [control]
+        database = "/var/lib/freelay/control.sqlite"
+        owners = [
+            "A7zpPgAIBJK8cU9EZHGKeFg4nEk7Irb9TNXVGHl1iVY",
+            "riKQ0B9bG9b4J3UzuTIFc2rp_6nuZRCIhB5Xec49Neo",
+            "Fn7VZALpyzkQRmxdi7gndV7h25yp7sx7SbqYCrLTgPQ",
+            "3qvPJdLdeALigDxge4fkImqMs4Uj_bB0ddCWC_DZP8s"
+        ]
+        token_ttl_seconds = 900
+        minimum_free_bytes = 1073741824
+        max_attachment_bytes = 262144000
+        read_only = false
+        allowed_origins = [ "app://obsidian.md", "capacitor://localhost" ]
+    '';
 in {
     imports = [
         ./hardware-configuration.nix
@@ -27,7 +53,7 @@ in {
         allowedUDPPorts = [ 51820 ];
         trustedInterfaces = [ "wg0" ];
         interfaces.eno1 = {
-            allowedTCPPorts = [ 53 ];
+            allowedTCPPorts = [ 53 443 ];
             allowedUDPPorts = [ 53 ];
         };
     };
@@ -84,10 +110,13 @@ in {
                 ];
 
                 listeningMode = "LOCAL";
+                localise = true;
 
                 hosts = [
                     "10.11.12.1 wtc7.thesilverage.com"
+                    "10.11.12.111 freelay.thesilverage.com"
 
+                    "10.9.8.1 freelay.thesilverage.com"
                     "10.9.8.1 roost.thesilverage.com"
                     "10.9.8.20 trailslop.thesilverage.com"
                     "10.9.8.21 littlemiss.thesilverage.com"
@@ -107,6 +136,42 @@ in {
         enable = true;
         hostName = "roost.thesilverage.com";
         ports = [ 80 ];
+    };
+
+    services.freelay = {
+        enable = true;
+        configFile = freelayConfig;
+    };
+
+    services.nginx = {
+        enable = true;
+        recommendedProxySettings = true;
+        recommendedTlsSettings = true;
+
+        virtualHosts.${freelayDomain} = {
+            onlySSL = true;
+
+            sslCertificate = ./certificates/freelay-server.crt;
+            sslCertificateKey = config.age.secrets.freelay-tls-key.path;
+
+            listen = [
+                {
+                    addr = "10.11.12.111";
+                    port = 443;
+                    ssl = true;
+                }
+                {
+                    addr = "10.9.8.1";
+                    port = 443;
+                    ssl = true;
+                }
+            ];
+
+            locations."/" = {
+                proxyPass = "http://127.0.0.1:8080";
+                proxyWebsockets = true;
+            };
+        };
     };
 
     systemd.services.pihole-ftl.serviceConfig.EnvironmentFile =
@@ -188,7 +253,15 @@ in {
             group = "root";
             mode = "0400";
         };
+        freelay-tls-key = {
+            file = ./secrets/freelay-tls-key.age;
+            owner = "root";
+            group = config.services.nginx.group;
+            mode = "0440";
+        };
     };
+
+    security.pki.certificateFiles = [ ./certificates/freelay-root-ca.crt ];
 
     virtualisation.docker.rootless = {
         enable = true;
@@ -217,6 +290,7 @@ in {
             ];
         overlays = [
             (import ./packages)
+            inputs.obsidian-extensions.overlays.default
         ];
     };
 
