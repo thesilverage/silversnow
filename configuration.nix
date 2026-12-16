@@ -151,6 +151,10 @@ in {
         virtualHosts.${freelayDomain} = {
             onlySSL = true;
 
+            extraConfig = ''
+                client_max_body_size 250m;
+            '';
+
             sslCertificate = ./certificates/freelay-server.crt;
             sslCertificateKey = config.age.secrets.freelay-tls-key.path;
 

@@ -105,6 +105,14 @@ let
                 afterCapture = "none";
             };
         } overrides;
+
+        mkMacroChoice = { id, name, command ? false, icon ? "zap", runOnStartup ? false, commands ? [ ] }: {
+            inherit id name command icon runOnStartup;
+            type = "Macro";
+            macro = {
+                inherit id name commands;
+            };
+       };
 in {
     imports = [
         inputs.mangowm.hmModules.mango
@@ -283,7 +291,11 @@ in {
                 "tag-pane"
                 "properties"
                 "page-preview"
-                "daily-notes"
+                {
+                    name = "daily-notes";
+                    settings.folder = "silvervault";
+                    settings.template = "silvervault/templates/Daily Note Template";
+                }
                 {
                     name = "templates";
                     settings.folder = "silvervault/templates";
@@ -307,28 +319,15 @@ in {
                 {
                     pkg = quickadd;
                     settings = {
-                        inputPrompt = "single-line";
-                        devMode = false;
-                        disableOnlineFeatures = true;
                         enableRibbonIcon = true;
-                        templateFolderPath = "silvervault/templates";
-                        migrations = {
-                            migrateToMacroIDFromEmbeddedMacro = true;
-                            useQuickAddTemplateFolder = true;
-                            incrementFileNameSettingMoveToDefaultBehavior = true;
-                            mutualExclusionInsertAfterAndWriteToBottomOfFile = true;
-                            unifyFileNameFormat = true;
-                            migrateFileOpeningSettings = true;
-                            setVersionAfterUpdateModalRelease = true;
-                            addDefaultAIProviders = true;
-                            removeMacroIndirection = true;
-                        };
+                        templateFolderPaths = [ "silvervault/templates" ];
                         choices = [
                             (mkTemplateChoice {
                                 id = "fleeting-template";
                                 name = "Fleeting";
                                 command = true;
                                 templatePath = "silvervault/templates/Fleeting Template.md";
+                                openFile = true;
                             })
                 
                             (mkCaptureChoice {
@@ -344,19 +343,225 @@ in {
                                 openFile = true;
                             })
                 
-                            (mkTemplateChoice {
-                                id = "event-template";
-                                name = "Event";
+                            (mkMacroChoice {
+                                id = "task-macro";
+                                name = "Task";
+                                command = false;
+                                runOnStartup = false;
+                                icon = "check-square";
+                                commands = [
+                                    {
+                                        id = "task-macro-cmd";
+                                        name = "TaskNotes: Create new task";
+                                        type = "ObsidianCommand";
+                                        commandId = "tasknotes:create-new-task";
+                                    }
+                                ];
+                            })
+
+                            (mkMacroChoice {
+                                id = "daily-macro";
+                                name = "Daily";
+                                command = false;
+                                runOnStartup = false;
+                                icon = "alert-triangle";
+                                commands = [
+                                    {
+                                        id = "daily-note-cmd";
+                                        name = "Daily notes: Open today's daily note";
+                                        type = "Obsidian";
+                                        commandId = "daily-notes";
+                                    }
+                                ];
+                            })
+
+                            (mkMacroChoice {
+                                id = "dag-daemon-macro";
+                                name = "DAG Daemon";
                                 command = true;
-                                templatePath = "silvervault/templates/Event Template.md";
-                                openFile = true;
-                                dateOrigin.kind = "ask";
-                                icon = "calendar";
+                                runOnStartup = true;
+                                icon = "git-fork";
+                                commands = [
+                                    {
+                                        id = "dag-daemon-script";
+                                        name = "DAG Daemon";
+                                        type = "UserScript";
+                                        path = "silvervault/scripts/DAG Daemon.md";
+                                        settings = { };
+                                    }
+                                ];
+                            })
+
+                            (mkMacroChoice {
+                                id = "materialize-horizon-macro";
+                                name = "Materialize Horizon";
+                                command = true;
+                                runOnStartup = false;
+                                icon = "calendar-plus";
+                                commands = [
+                                    {
+                                        id = "horizon-generator-script";
+                                        name = "Horizon Generator";
+                                        type = "UserScript";
+                                        path = "silvervault/scripts/Horizon Generator.md";
+                                        settings = { };
+                                    }
+                                ];
                             })
                         ];
                     };
                 }
-                calendar-bases
+
+                {
+                    pkg = tasknotes;
+                    settings = {
+                        # General
+                        tasksFolder = "silvervault";
+                        taskIdentificationMethod = "property";
+                        taskPropertyName = "categories";
+                        taskPropertyValue = "[[Tasks]]";
+                        autoCreateDefaultBasesFiles = false;
+                        showReleaseNotesOnUpdate = false;
+                        starterNoteCreated = true;
+                        excludedFolders = "silvervault/templates, silvervault/scripts, silvervault/assets, silvervault/taskfamilies";
+                    
+                        # Task Properties
+                        defaultTaskStatus = "planning";
+                        defaultTaskPriority = "";
+
+                        customPriorities = [
+                            {
+                                id = "none";
+                                value = "none";
+                                label = "None";
+                                color = "#cccccc";
+                                weight = 0;
+                            }
+                        ];
+
+                        inlineTaskConvertFolder = "silvervault";
+
+                        taskCreationDefaults.useParentNoteAsProject = true;
+                        taskCreationDefaults.defaultScheduledDate = "none";
+
+                        defaultVisibleProperties = [
+                            "status"
+                            "user:effective_due"
+                            "blocked"
+                        ];
+                        
+                        inlineVisibleProperties = [
+                            "status"
+                            "user:effective_due"
+                            "blocked"
+                        ];
+                       
+                        calendarViewSettings = {
+                            timeFormat = "24";
+                            slotDuration = "00:15:00";
+                        };
+
+                        customStatuses = [
+                            { id = "none"; value = "none"; label = "None"; icon = "circle-help";
+                              color = "#808080"; isCompleted = false; excludeFromCycle = true;
+                              order = 0; autoArchive = false; autoArchiveDelay = 5; }
+                        
+                            { id = "planning"; value = "planning"; label = "Planning"; icon = "clipboard-list";
+                              color = "#eab308"; isCompleted = false; excludeFromCycle = false;
+                              order = 1; autoArchive = false; autoArchiveDelay = 5; }
+                        
+                            { id = "open"; value = "open"; label = "Open"; icon = "circle-dot";
+                              color = "#3fb950"; isCompleted = false; excludeFromCycle = false;
+                              order = 2; autoArchive = false; autoArchiveDelay = 5; }
+                        
+                            { id = "scheduled"; value = "scheduled"; label = "Scheduled"; icon = "calendar-clock";
+                              color = "#7dd3fc"; isCompleted = false; excludeFromCycle = true;
+                              order = 3; autoArchive = false; autoArchiveDelay = 5; }
+                        
+                            { id = "waiting"; value = "waiting"; label = "Waiting"; icon = "hourglass";
+                              color = "#c76a20"; isCompleted = false; excludeFromCycle = true;
+                              order = 4; autoArchive = false; autoArchiveDelay = 5; }
+                        
+                            { id = "done"; value = "done"; label = "Done"; icon = "check-circle-2";
+                              color = "#7355a6"; isCompleted = true; excludeFromCycle = false;
+                              order = 5; autoArchive = false; autoArchiveDelay = 5; }
+                        ];
+
+
+                        userFields = [
+                            {
+                                id = "not_before";
+                                displayName = "Not Before";
+                                key = "not_before";
+                                type = "date";
+                            }
+
+                            {
+                                id = "effective_due";
+                                displayName = "Effective Due";
+                                key = "effective_due";
+                                type = "date";
+                            }
+                        ];
+
+                        modalFieldsConfig =
+                            let
+                                mkField = id: fieldType: group: displayName: order: visible: {
+                                    inherit id fieldType group displayName order;
+                                    enabled = true;
+                                    visibleInCreation = visible;
+                                    visibleInEdit = visible;
+                                };
+                            in {
+                                version = 1;
+                        
+                                fields = [
+                                    ((mkField "title" "core" "basic" "Title" 0 true)
+                                        // { required = true; })
+                                    (mkField "details" "core" "basic" "Details" 1 true)
+                        
+                                    (mkField "contexts" "core" "metadata" "Contexts" 0 false)
+                                    (mkField "tags" "core" "metadata" "Tags" 1 false)
+                                    (mkField "time-estimate" "core" "metadata" "Time Estimate" 2 false)
+                        
+                                    (mkField "projects" "organization" "organization" "Projects" 0 false)
+                                    (mkField "subtasks" "organization" "organization" "Subtasks" 1 false)
+                        
+                                    (mkField "blocked-by" "dependency" "dependencies" "Blocked By" 0 true)
+                                    (mkField "blocking" "dependency" "dependencies" "Blocking" 1 true)
+                        
+                                    (mkField "not_before" "user" "custom" "Not Before" 0 true)
+                                    (mkField "effective_due" "user" "custom" "Effective Due" 1 false)
+                                ];
+                        
+                                groups = [
+                                    { id = "basic"; displayName = "Basic Information";
+                                      order = 0; collapsible = false; defaultCollapsed = false; }
+                                    { id = "metadata"; displayName = "Metadata";
+                                      order = 1; collapsible = true; defaultCollapsed = false; }
+                                    { id = "organization"; displayName = "Organization";
+                                      order = 2; collapsible = true; defaultCollapsed = false; }
+                                    { id = "dependencies"; displayName = "Dependencies";
+                                      order = 3; collapsible = true; defaultCollapsed = false; }
+                                    { id = "custom"; displayName = "Custom Fields";
+                                      order = 4; collapsible = true; defaultCollapsed = false; }
+                                ];
+                            };
+
+                    
+                        # View Commands / Base File Paths
+                        commandFileMapping = {
+                            "open-tasks-view" = "silvervault/bases/Tasks.base";
+                            "open-advanced-calendar-view" = "silvervault/bases/Calendar.base";
+                            "open-agenda-view" = "silvervault/bases/Agenda.base";
+                            "open-calendar-view" = "silvervault/bases/Mini Calendar.base";
+                            "open-kanban-view" = "silvervault/bases/Kanban.base";
+                            "pomodoro-stats-base" = "silvervault/bases/Pomodoro.base";
+                            "relationships" = "silvervault/bases/Relationships.base";
+                        };
+                    };
+                }
+
                 {
                     pkg = dataview;
                     settings = {
@@ -368,42 +573,21 @@ in {
                 }
                 {
                     pkg = obsidian-spaced-repetition;
-                    settings.buryDate = "";
-                    settings.buryList = [ ];
                     settings.settings = {
                         tagsToReview = [ "#fleeting" "#unprocessed" ];
+                        noteFoldersToIgnore = [ "**/*.excalidraw.md" "silvervault/templates/**" ];
                         autoNextNote = true;
+                        enableNoteReviewPaneOnStartup = false;
                         flashcardEasyText = "Later";
                         flashcardGoodText = "Soon";
                         flashcardHardText = "Urgent";
-                        flashcardTags = [ "#flashcards" ];
-                        convertFoldersToDecks = false;
-                        cardCommentOnSameLine = false;
-                        enableNoteReviewPaneOnStartup = true;
-                        singleLineCardSeparator = "::";
-                        singleLineReversedCardSeparator = ":::";
-                        multilineCardSeparator = "?";
-                        multilineReversedCardSeparator = "??";
-                        clozePatterns = [
-                            "==[123;;]answer[;;hint]=="
-                            "**[123;;]answer[;;hint]**"
-                            "{{[123;;]answer[;;hint]}}"
-                        ];
-                        baseEase = 250;
-                        lapsesIntervalChange = 0.5;
-                        easyBonus = 1.3;
-                        maximumInterval = 36525;
-                        maxLinkFactor = 1.0;
-                    };
-                }
-                {
-                    pkg = obsidian-tagfolder;
-                    settings = {
-                        alwaysOpen = true;
-                        useTitle = false;
+                        preferredDateFormatForNoteReviewQueue = "DD MMMM YYYY";
                     };
                 }
                 obsidian-tikzjax
+                maps
+                base-graph
+                html-docs
             ];
         };
     };
