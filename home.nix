@@ -119,8 +119,6 @@ in {
         inputs.zen-browser.homeModules.twilight
     ];
 
-    home.username = "silver";
-    home.homeDirectory = "/home/silver";
     home.stateVersion = "26.05";
 
     wayland.windowManager.mango = {
@@ -247,8 +245,8 @@ in {
         enable = true;
         package = obsidianWrapped;
 
-        vaults.roostvault = {
-            target = "docs/roostvault";
+        vaults.vault = {
+            target = "docs/vault";
 
             settings.app = {
                 newFileLocation = "folder";
@@ -617,7 +615,6 @@ in {
         wl-clipboard
         grim
         slurp
-        silver-scan
     ];
 
     xdg.configFile."htop/htoprc".source = ./config/htop/htoprc;

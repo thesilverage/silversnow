@@ -33,10 +33,10 @@
         extra-trusted-public-keys = [ "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=" ];
     };
 
-    outputs = {self, nixpkgs, home-manager, agenix, freelay-server, ...}@inputs: {
-        nixosConfigurations.roost = nixpkgs.lib.nixosSystem {
-            system = "x86_64-linux";
-            specialArgs = { inherit inputs; };
+    outputs = { nixpkgs, home-manager, agenix, freelay-server, ... }@inputs:
+    let
+        mkHost = username: hostModules: nixpkgs.lib.nixosSystem {
+            specialArgs = { inherit inputs username; };
             modules = [
                 ./configuration.nix
                 home-manager.nixosModules.home-manager
@@ -44,14 +44,21 @@
                     home-manager = {
                         useGlobalPkgs = true;
                         useUserPackages = true;
-                        users.silver = import ./home.nix;
+                        users.${username} = import ./home.nix;
                         backupFileExtension = "backup";
                         extraSpecialArgs = { inherit inputs; };
                     };
                 }
                 agenix.nixosModules.default
+            ] ++ hostModules;
+        };
+    in {
+        nixosConfigurations = {
+            roost = mkHost "silver" [
+                ./hosts/roost
                 freelay-server.nixosModules.default
             ];
+            eardstapa = mkHost "cole" [ ./hosts/eardstapa ];
         };
     };
 }
