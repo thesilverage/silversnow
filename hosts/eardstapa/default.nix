@@ -10,7 +10,7 @@ in {
     boot.loader = {
         grub = {
             enable = true;
-            device = "/dev/sda";
+            device = "/dev/disk/by-id/ata-Samsung_SSD_870_EVO_1TB_S6PTNM0T507126B";
             efiSupport = false;
             useOSProber = false;
         };
