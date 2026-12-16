@@ -4,9 +4,6 @@ let
     system = pkgs.stdenv.hostPlatform.system;
     agenix-cli = inputs.agenix.packages.${system}.default;
 in {
-    boot.loader.systemd-boot.enable = true;
-    boot.loader.efi.canTouchEfiVariables = true;
-
     hardware.graphics.enable = true;
 
     hardware.alsa = {

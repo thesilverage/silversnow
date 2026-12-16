@@ -7,6 +7,18 @@ let
 in {
     imports = [ ./hardware-configuration.nix ];
 
+    boot.loader = {
+        grub = {
+            enable = true;
+            device = "/dev/sda";
+            efiSupport = false;
+            useOSProber = false;
+        };
+  
+        systemd-boot.enable = false;
+        efi.canTouchEfiVariables = false;
+    };
+
     networking.hostName = "eardstapa";
     system.stateVersion = "26.05";
 
