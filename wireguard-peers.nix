@@ -7,7 +7,7 @@
     };
     eardstapa = {
         address = "10.9.8.22";
-        publicKey = null; # Set during provisioning.
+        publicKey = "DivXOvEj0SKohO2CuukqxEUx08RO9iVQLXQIAgQIR1g=";
     };
     trailslop = {
         address = "10.9.8.20";
