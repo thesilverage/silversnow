@@ -3,7 +3,8 @@
 let
     inherit (import ../../wireguard-peers.nix) roost eardstapa;
     privateKey = ./secrets/eardstapa-wg.age;
-    hasPrivateKey = builtins.pathExists privateKey;
+    # The first install can run before the WireGuard keys are provisioned.
+    wireguardReady = eardstapa.publicKey != null && builtins.pathExists privateKey;
 in {
     imports = [ ./hardware-configuration.nix ];
 
@@ -22,27 +23,14 @@ in {
     networking.hostName = "eardstapa";
     system.stateVersion = "26.05";
 
-    assertions = [
-        {
-            assertion = eardstapa.publicKey != null;
-            message = "Set Eardstapa's WireGuard public key in wireguard-peers.nix.";
-        }
-        {
-            assertion = hasPrivateKey;
-            message = "Provision hosts/eardstapa/secrets/eardstapa-wg.age.";
-        }
-    ];
-
-    age.secrets.eardstapa-wg = lib.mkIf hasPrivateKey {
+    age.secrets.eardstapa-wg = lib.mkIf wireguardReady {
         file = privateKey;
     };
 
-    networking.wg-quick.interfaces.wg0 = {
+    networking.wg-quick.interfaces.wg0 = lib.mkIf wireguardReady {
         address = [ "${eardstapa.address}/32" ];
         dns = [ roost.address ];
-        privateKeyFile =
-            if hasPrivateKey then config.age.secrets.eardstapa-wg.path
-            else "/run/agenix/eardstapa-wg";
+        privateKeyFile = config.age.secrets.eardstapa-wg.path;
 
         peers = [
             {
