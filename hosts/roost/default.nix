@@ -20,7 +20,8 @@ let
             "A7zpPgAIBJK8cU9EZHGKeFg4nEk7Irb9TNXVGHl1iVY",
             "riKQ0B9bG9b4J3UzuTIFc2rp_6nuZRCIhB5Xec49Neo",
             "Fn7VZALpyzkQRmxdi7gndV7h25yp7sx7SbqYCrLTgPQ",
-            "3qvPJdLdeALigDxge4fkImqMs4Uj_bB0ddCWC_DZP8s"
+            "3qvPJdLdeALigDxge4fkImqMs4Uj_bB0ddCWC_DZP8s",
+            "_Cu_PrxyEUNBPSZnFpAO59yt9Y6gPZK10BKtL01SCxE"
         ]
         token_ttl_seconds = 900
         minimum_free_bytes = 1073741824
