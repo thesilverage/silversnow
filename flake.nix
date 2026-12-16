@@ -20,7 +20,7 @@
             url = "github:ryantm/agenix";
             inputs.nixpkgs.follows = "nixpkgs";
         };
-        llm-agents.url = "github:numtide/llm-agents.nix/f5758166004d663bbdb625f417b4e64a31f4a5d5";
+        llm-agents.url = "github:numtide/llm-agents.nix";
         freelay-server.url = "github:thesilverage/freelay-server/0.1.0-beta.1";
         obsidian-extensions = {
             url = "github:karaolidis/nix-obsidian-extensions";
