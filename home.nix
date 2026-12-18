@@ -2,9 +2,6 @@
 
 let
     system = pkgs.stdenv.hostPlatform.system;
-    zenTwilightALSA =
-        (pkgs.wrapFirefox.override {libpulseaudio = pkgs.libpressureaudio;})
-            inputs.zen-browser.packages.${system}.twilight-unwrapped {};
     llm-pkgs = inputs.llm-agents.packages.${system};
 
     freelayRootCA = ./certificates/freelay-root-ca.crt;
@@ -126,7 +123,7 @@ in {
         settings = {
             bind = [
                 "SUPER,Return,spawn_shell,cmd=\"$(tofi-run)\" && [ -n \"$cmd\" ] && exec \"$cmd\""
-                "SUPER,t,spawn,zutty"
+                "SUPER,t,spawn,fullterm"
                 "SUPER,w,spawn,zen-twilight"
                 
                 "SUPER,Tab,overcircle,next"
@@ -230,11 +227,7 @@ in {
         ];
     };
     
-    programs.zen-browser = {
-        enable = true;
-        package = zenTwilightALSA;
-    };
-    
+    programs.zen-browser.enable = true;
     programs.kakoune.enable = true;
     programs.mpv.enable = true;
     programs.yt-dlp.enable = true;
@@ -601,7 +594,6 @@ in {
     };
 
     home.packages = with pkgs; [
-        zutty-std
         fullterm
         gimp-with-plugins
         lmodern
