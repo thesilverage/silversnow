@@ -602,6 +602,7 @@ in {
 
     home.packages = with pkgs; [
         zutty-std
+        fullterm
         gimp-with-plugins
         lmodern
         google-fonts
