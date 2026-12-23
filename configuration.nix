@@ -4,6 +4,8 @@ let
     system = pkgs.stdenv.hostPlatform.system;
     agenix-cli = inputs.agenix.packages.${system}.default;
 in {
+    imports = [ ./modules/hkd.nix ];
+
     hardware.graphics.enable = true;
 
     hardware.alsa = {

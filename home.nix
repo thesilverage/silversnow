@@ -118,14 +118,33 @@ in {
 
     home.stateVersion = "26.05";
 
+    programs.hkd = {
+        enable = true;
+        bindings = [
+            {
+                mods = [ "M_META" ];
+                key = "KEY_ENTER";
+                cmd = [ (lib.getExe pkgs.bash) "-c" ''
+                    cmd="$(${lib.getExe' config.programs.tofi.package "tofi-run"})" && [ -n "$cmd" ] && exec "$cmd"
+                '' ];
+            }
+            {
+                mods = [ "M_META" ];
+                key = "KEY_T";
+                cmd = [ (lib.getExe' pkgs.fullterm "fullterm") ];
+            }
+            {
+                mods = [ "M_META" ];
+                key = "KEY_W";
+                cmd = [ (lib.getExe' config.programs.zen-browser.package "zen-twilight") ];
+            }
+        ];
+    };
+
     wayland.windowManager.mango = {
         enable = true;
         settings = {
             bind = [
-                "SUPER,Return,spawn_shell,cmd=\"$(tofi-run)\" && [ -n \"$cmd\" ] && exec \"$cmd\""
-                "SUPER,t,spawn,fullterm"
-                "SUPER,w,spawn,zen-twilight"
-                
                 "SUPER,Tab,overcircle,next"
                 "SUPER,Space,togglefullscreen"
                 "SUPER,j,focusstack,next"
@@ -213,7 +232,9 @@ in {
     programs.bash = {
         enable = true;
         profileExtra = ''
-            [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" = 1 ] && exec mango
+            if [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" = 1 ]; then
+                exec ${lib.getExe config.wayland.windowManager.mango.package}
+            fi
         '';
         bashrcExtra = ''
             eval "$(${lib.getExe pkgs.devenv} hook bash)"

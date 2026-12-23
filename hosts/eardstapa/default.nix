@@ -7,6 +7,7 @@ let
     wireguardReady = eardstapa.publicKey != null && builtins.pathExists privateKey;
 in {
     imports = [ ./hardware-configuration.nix ];
+    home-manager.users.cole.imports = [ ./home.nix ];
 
     boot.loader = {
         grub = {

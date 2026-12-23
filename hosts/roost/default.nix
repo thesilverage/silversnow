@@ -44,7 +44,7 @@ in {
         extraBackends = [ pkgs.hplipWithPlugin ];
     };
     users.users.silver.extraGroups = [ "scanner" ];
-    home-manager.users.silver.home.packages = [ pkgs.silver-scan ];
+    home-manager.users.silver.imports = [ ./home.nix ];
 
     networking.firewall = {
         allowedUDPPorts = [ wgPeers.roost.listenPort ];
